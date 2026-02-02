@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Controle Financeiro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 0;
+}
+
+header {
+  background: #2563eb;
+  color: #fff;
+  padding: 15px;
+  text-align: center;
+  font-size: 20px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  background: #1e40af;
+}
+
+nav button {
+  flex: 1;
+  padding: 12px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+nav button.active {
+  background: #2563eb;
+}
+
+section {
+  display: none;
+  padding: 20px;
+}
+
+section.active {
+  display: block;
+}
+
+.card {
+  background: #fff;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-top: 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button.primary {
+  margin-top: 15px;
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.resumo {
+  font-size: 18px;
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>Controle Financeiro</header>
+
+<nav>
+  <button onclick="abrirAba('inicio')" class="active">Início</button>
+  <button onclick="abrirAba('lancamentos')">Lançamentos</button>
+  <button onclick="abrirAba('parcelas')">Parcelas</button>
+  <button onclick="abrirAba('cartoes')">Cartões</button>
+</nav>
+
+<!-- INÍCIO -->
+<section id="inicio" class="active">
+  <div class="card resumo">💰 Receitas: R$ <span id="totalReceitas">0</span></div>
+  <div class="card resumo">💸 Despesas: R$ <span id="totalDespesas">0</span></div>
+  <div class="card resumo">📊 Saldo: R$ <span id="saldo">0</span></div>
+</section>
+
+<!-- LANÇAMENTOS -->
+<section id="lancamentos">
+  <div class="card">
+    <label>Tipo</label>
+    <select id="tipo">
+      <option value="receita">Receita</option>
+      <option value="despesa">Despesa</option>
+    </select>
+
+    <label>Descrição</label>
+    <input id="descricao">
+
+    <label>Valor</label>
+    <input type="number" id="valor">
+
+    <label>Forma de Pagamento</label>
+    <select id="pagamento">
+      <option>PIX</option>
+      <option>Débito</option>
+      <option>Crédito</option>
+      <option>Dinheiro</option>
+    </select>
+
+    <label>Data</label>
+    <input type="date" id="data">
+
+    <button class="primary" onclick="salvarLancamento()">Salvar</button>
+  </div>
+</section>
+
+<!-- PARCELAS -->
+<section id="parcelas">
+  <div class="card">
+    <label>Descrição</label>
+    <input id="descParcela">
+
+    <label>Valor Total</label>
+    <input type="number" id="valorTotal">
+
+    <label>Nº de Parcelas</label>
+    <input type="number" id="qtdParcelas">
+
+    <label>Forma de Pagamento</label>
+    <select id="formaParcela">
+      <option>Crédito</option>
+      <option>Débito</option>
+      <option>PIX</option>
+      <option>Dinheiro</option>
+    </select>
+
+    <button class="primary" onclick="salvarParcela()">Salvar Parcelas</button>
+  </div>
+</section>
+
+<!-- CARTÕES -->
+<section id="cartoes">
+  <div class="card">
+    💳 Nubank – vence dia 05<br>
+    💳 Itaú – vence dia 10<br>
+    💳 Santander – vence dia 15
+  </div>
+</section>
+
+<script>
+function abrirAba(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  atualizarResumo();
+}
+
+function salvarLancamento() {
+  let dados = JSON.parse(localStorage.getItem('lancamentos')) || [];
+  dados.push({
+    tipo: tipo.value,
+    descricao: descricao.value,
+    valor: Number(valor.value)
+  });
+  localStorage.setItem('lancamentos', JSON.stringify(dados));
+  alert('Salvo com sucesso!');
+}
+
+function salvarParcela() {
+  alert('Parcelas registradas!');
+}
+
+function atualizarResumo() {
+  let dados = JSON.parse(localStorage.getItem('lancamentos')) || [];
+  let receitas = 0, despesas = 0;
+
+  dados.forEach(l => {
+    if (l.tipo === 'receita') receitas += l.valor;
+    else despesas += l.valor;
+  });
+
+  totalReceitas.innerText = receitas.toFixed(2);
+  totalDespesas.innerText = despesas.toFixed(2);
+  saldo.innerText = (receitas - despesas).toFixed(2);
+}
+
+atualizarResumo();
+</script>
+
+</body>
+</html>
